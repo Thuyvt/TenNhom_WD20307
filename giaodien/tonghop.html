@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="vi">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo Tour Du Lịch Mới</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100%;
+    }
+    
+    .form-section {
+      border-left: 4px solid;
+      padding-left: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .section-icon {
+      font-size: 24px;
+      margin-right: 10px;
+    }
+    
+    .image-preview {
+      width: 100%;
+      height: 200px;
+      border: 2px dashed #dee2e6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .image-preview:hover {
+      border-color: #0d6efd;
+      background: #e7f1ff;
+    }
+    
+    .day-card {
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+      background: white;
+      transition: all 0.3s ease;
+    }
+    
+    .day-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    
+    .price-badge {
+      font-size: 18px;
+      font-weight: bold;
+      padding: 10px 20px;
+    }
+    
+    .supplier-card {
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 10px;
+      background: #f8f9fa;
+    }
+    
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 20px 0;
+    }
+    
+    .nav-pills .nav-link {
+      border-radius: 50px;
+      padding: 12px 24px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-pills .nav-link.active {
+      transform: scale(1.05);
+    }
+    
+    .attendance-table {
+      font-size: 14px;
+    }
+    
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main id="app" class="min-vh-100"></main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const defaultConfig = {
+      background_color: "#f0f4f8",
+      surface_color: "#ffffff",
+      text_color: "#212529",
+      primary_action_color: "#0d6efd",
+      secondary_action_color: "#6c757d",
+      page_title: "Tạo Tour Du Lịch Mới",
+      tour_name_label: "Tên Tour",
+      description_label: "Mô Tả Tour",
+      guide_name_label: "Tên Hướng Dẫn Viên",
+      font_family: "Segoe UI",
+      font_size: 16
+    };
+
+    function render() {
+      const config = window.elementSdk?.config || defaultConfig;
+      const app = document.getElementById('app');
+      
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.background = config.background_color;
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.body.style.fontSize = `${baseSize}px`;
+
+      app.innerHTML = `
+        <div class="sticky-header" style="background: ${config.surface_color};">
+          <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+              <h1 class="mb-0" style="color: ${config.text_color}; font-size: ${baseSize * 2}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-airplane-fill me-2"></i>${config.page_title}
+              </h1>
+              <div>
+                <button class="btn btn-outline-secondary me-2" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                  <i class="bi bi-x-lg me-1"></i>Hủy
+                </button>
+                <button class="btn text-white" style="background: ${config.primary_action_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                  <i class="bi bi-check-lg me-1"></i>Lưu Tour
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="container my-5">
+          <ul class="nav nav-pills mb-4 justify-content-center" id="tourTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="info-tab" data-bs-toggle="pill" data-bs-target="#info" type="button" role="tab" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-info-circle me-2"></i>Thông Tin Cơ Bản
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="itinerary-tab" data-bs-toggle="pill" data-bs-target="#itinerary" type="button" role="tab" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-calendar-check me-2"></i>Lịch Trình
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="pricing-tab" data-bs-toggle="pill" data-bs-target="#pricing" type="button" role="tab" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-currency-dollar me-2"></i>Giá & Dịch Vụ
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="policy-tab" data-bs-toggle="pill" data-bs-target="#policy" type="button" role="tab" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-file-text me-2"></i>Chính Sách
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="suppliers-tab" data-bs-toggle="pill" data-bs-target="#suppliers" type="button" role="tab" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-building me-2"></i>Nhà Cung Cấp
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="attendance-tab" data-bs-toggle="pill" data-bs-target="#attendance" type="button" role="tab" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                <i class="bi bi-person-check me-2"></i>Điểm Danh
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="tourTabContent">
+            <!-- Thông Tin Cơ Bản -->
+            <div class="tab-pane fade show active" id="info" role="tabpanel">
+              <div class="card shadow-sm" style="background: ${config.surface_color};">
+                <div class="card-body p-4">
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h3 class="mb-4" style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-info-circle section-icon" style="color: ${config.primary_action_color};"></i>
+                      Thông Tin Tour
+                    </h3>
+                    
+                    <div class="row">
+                      <div class="col-md-8 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          ${config.tour_name_label}
+                        </label>
+                        <input type="text" class="form-control form-control-lg" placeholder="Ví dụ: Tour Hà Nội - Hạ Long 3 Ngày 2 Đêm" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Mã Tour
+                        </label>
+                        <input type="text" class="form-control form-control-lg" placeholder="TOUR001" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        ${config.description_label}
+                      </label>
+                      <textarea class="form-control" rows="4" placeholder="Mô tả chi tiết về tour, điểm nổi bật, trải nghiệm đặc biệt..." style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></textarea>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Thời Gian
+                        </label>
+                        <input type="text" class="form-control" placeholder="3 ngày 2 đêm" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Phương Tiện
+                        </label>
+                        <select class="form-select" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          <option>Xe du lịch</option>
+                          <option>Máy bay</option>
+                          <option>Tàu hỏa</option>
+                          <option>Kết hợp</option>
+                        </select>
+                      </div>
+                      
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Số Lượng Khách
+                        </label>
+                        <input type="number" class="form-control" placeholder="20" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h3 class="mb-4" style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-images section-icon" style="color: ${config.primary_action_color};"></i>
+                      Hình Ảnh Tour
+                    </h3>
+                    
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ảnh Chính
+                        </label>
+                        <div class="image-preview">
+                          <div class="text-center" style="color: ${config.secondary_action_color};">
+                            <i class="bi bi-cloud-upload" style="font-size: 48px;"></i>
+                            <p class="mt-2 mb-0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Nhấn để tải ảnh lên</p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ảnh Phụ 1
+                        </label>
+                        <div class="image-preview">
+                          <div class="text-center" style="color: ${config.secondary_action_color};">
+                            <i class="bi bi-cloud-upload" style="font-size: 48px;"></i>
+                            <p class="mt-2 mb-0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Nhấn để tải ảnh lên</p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ảnh Phụ 2
+                        </label>
+                        <div class="image-preview">
+                          <div class="text-center" style="color: ${config.secondary_action_color};">
+                            <i class="bi bi-cloud-upload" style="font-size: 48px;"></i>
+                            <p class="mt-2 mb-0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Nhấn để tải ảnh lên</p>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ảnh Phụ 3
+                        </label>
+                        <div class="image-preview">
+                          <div class="text-center" style="color: ${config.secondary_action_color};">
+                            <i class="bi bi-cloud-upload" style="font-size: 48px;"></i>
+                            <p class="mt-2 mb-0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Nhấn để tải ảnh lên</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h3 class="mb-4" style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-person-badge section-icon" style="color: ${config.primary_action_color};"></i>
+                      Hướng Dẫn Viên
+                    </h3>
+                    
+                    <div class="row">
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          ${config.guide_name_label}
+                        </label>
+                        <input type="text" class="form-control" placeholder="Nguyễn Văn A" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Số Điện Thoại
+                        </label>
+                        <input type="tel" class="form-control" placeholder="0912345678" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      
+                      <div class="col-md-4 mb-3">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Email
+                        </label>
+                        <input type="email" class="form-control" placeholder="guide@example.com" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        Kinh Nghiệm
+                      </label>
+                      <textarea class="form-control" rows="2" placeholder="Mô tả kinh nghiệm, chứng chỉ..." style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lịch Trình -->
+            <div class="tab-pane fade" id="itinerary" role="tabpanel">
+              <div class="card shadow-sm" style="background: ${config.surface_color};">
+                <div class="card-body p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-calendar-check section-icon" style="color: ${config.primary_action_color};"></i>
+                      Lịch Trình Chi Tiết
+                    </h3>
+                    <button class="btn text-white" style="background: ${config.primary_action_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-plus-lg me-1"></i>Thêm Ngày
+                    </button>
+                  </div>
+
+                  <!-- Ngày 1 -->
+                  <div class="day-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h4 class="mb-0" style="color: ${config.primary_action_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-1-circle-fill me-2"></i>Ngày 1
+                      </h4>
+                      <button class="btn btn-sm btn-outline-danger" style="font-size: ${baseSize * 0.85}px;">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+
+                    <div class="row mb-3">
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ngày
+                        </label>
+                        <input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Tiêu Đề Ngày
+                        </label>
+                        <input type="text" class="form-control" placeholder="Hà Nội - Khởi hành" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-geo-alt-fill me-1"></i>Điểm Tham Quan
+                      </label>
+                      <div class="input-group mb-2">
+                        <span class="input-group-text" style="font-size: ${baseSize}px;">08:00</span>
+                        <input type="text" class="form-control" placeholder="Văn Miếu Quốc Tử Giám" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <button class="btn btn-outline-secondary" style="font-size: ${baseSize}px;">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                      <div class="input-group mb-2">
+                        <span class="input-group-text" style="font-size: ${baseSize}px;">10:30</span>
+                        <input type="text" class="form-control" placeholder="Hồ Hoàn Kiếm" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <button class="btn btn-outline-secondary" style="font-size: ${baseSize}px;">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                      <button class="btn btn-sm btn-outline-primary" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm Điểm
+                      </button>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-activity me-1"></i>Hoạt Động
+                      </label>
+                      <textarea class="form-control" rows="3" placeholder="Mô tả các hoạt động trong ngày..." style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></textarea>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          <i class="bi bi-cup-hot me-1"></i>Bữa Ăn
+                        </label>
+                        <div class="form-check" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          <input class="form-check-input" type="checkbox" id="breakfast1">
+                          <label class="form-check-label" for="breakfast1">Sáng</label>
+                        </div>
+                        <div class="form-check" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          <input class="form-check-input" type="checkbox" id="lunch1" checked>
+                          <label class="form-check-label" for="lunch1">Trưa</label>
+                        </div>
+                        <div class="form-check" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          <input class="form-check-input" type="checkbox" id="dinner1" checked>
+                          <label class="form-check-label" for="dinner1">Tối</label>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          <i class="bi bi-house-door me-1"></i>Khách Sạn
+                        </label>
+                        <input type="text" class="form-control" placeholder="Tên khách sạn" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Ngày 2 -->
+                  <div class="day-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h4 class="mb-0" style="color: ${config.primary_action_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-2-circle-fill me-2"></i>Ngày 2
+                      </h4>
+                      <button class="btn btn-sm btn-outline-danger" style="font-size: ${baseSize * 0.85}px;">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+
+                    <div class="row mb-3">
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ngày
+                        </label>
+                        <input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Tiêu Đề Ngày
+                        </label>
+                        <input type="text" class="form-control" placeholder="Hạ Long - Tham quan vịnh" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-geo-alt-fill me-1"></i>Điểm Tham Quan
+                      </label>
+                      <div class="input-group mb-2">
+                        <span class="input-group-text" style="font-size: ${baseSize}px;">09:00</span>
+                        <input type="text" class="form-control" placeholder="Du thuyền Vịnh Hạ Long" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <button class="btn btn-outline-secondary" style="font-size: ${baseSize}px;">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                      <button class="btn btn-sm btn-outline-primary" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-plus-lg me-1"></i>Thêm Điểm
+                      </button>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-activity me-1"></i>Hoạt Động
+                      </label>
+                      <textarea class="form-control" rows="3" placeholder="Mô tả các hoạt động trong ngày..." style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></textarea>
+                    </div>
+                  </div>
+
+                  <!-- Ngày 3 -->
+                  <div class="day-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h4 class="mb-0" style="color: ${config.primary_action_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-3-circle-fill me-2"></i>Ngày 3
+                      </h4>
+                      <button class="btn btn-sm btn-outline-danger" style="font-size: ${baseSize * 0.85}px;">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+
+                    <div class="row mb-3">
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Ngày
+                        </label>
+                        <input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          Tiêu Đề Ngày
+                        </label>
+                        <input type="text" class="form-control" placeholder="Trở về Hà Nội" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      </div>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <i class="bi bi-activity me-1"></i>Hoạt Động
+                      </label>
+                      <textarea class="form-control" rows="3" placeholder="Mô tả các hoạt động trong ngày..." style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Giá & Dịch Vụ -->
+            <div class="tab-pane fade" id="pricing" role="tabpanel">
+              <div class="card shadow-sm" style="background: ${config.surface_color};">
+                <div class="card-body p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-currency-dollar section-icon" style="color: ${config.primary_action_color};"></i>
+                      Bảng Giá Tour
+                    </h3>
+                    <button class="btn text-white" style="background: ${config.primary_action_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-plus-lg me-1"></i>Thêm Gói Giá
+                    </button>
+                  </div>
+
+                  <div class="row">
+                    <!-- Gói Tiêu Chuẩn -->
+                    <div class="col-md-4 mb-4">
+                      <div class="card h-100 border-2" style="border-color: ${config.primary_action_color};">
+                        <div class="card-header text-white text-center" style="background: ${config.primary_action_color};">
+                          <h5 class="mb-0" style="font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">Gói Tiêu Chuẩn</h5>
+                        </div>
+                        <div class="card-body">
+                          <div class="text-center mb-3">
+                            <span class="badge price-badge text-white" style="background: ${config.primary_action_color}; font-size: ${baseSize * 1.1}px;">
+                              5.000.000 VNĐ
+                            </span>
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Người Lớn
+                            </label>
+                            <input type="number" class="form-control" value="5000000" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Trẻ Em (6-12 tuổi)
+                            </label>
+                            <input type="number" class="form-control" value="3500000" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Trẻ Nhỏ (< 6 tuổi)
+                            </label>
+                            <input type="number" class="form-control" value="0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+
+                          <hr>
+
+                          <h6 class="fw-bold mb-3" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            Dịch Vụ Bao Gồm:
+                          </h6>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="std1" checked>
+                            <label class="form-check-label" for="std1">Khách sạn 3 sao</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="std2" checked>
+                            <label class="form-check-label" for="std2">Xe du lịch điều hòa</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="std3" checked>
+                            <label class="form-check-label" for="std3">Bữa ăn theo chương trình</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="std4" checked>
+                            <label class="form-check-label" for="std4">Vé tham quan</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="std5" checked>
+                            <label class="form-check-label" for="std5">Hướng dẫn viên</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Gói VIP -->
+                    <div class="col-md-4 mb-4">
+                      <div class="card h-100 border-2" style="border-color: #ffc107;">
+                        <div class="card-header text-white text-center" style="background: #ffc107;">
+                          <h5 class="mb-0" style="font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">Gói VIP</h5>
+                        </div>
+                        <div class="card-body">
+                          <div class="text-center mb-3">
+                            <span class="badge price-badge text-white" style="background: #ffc107; font-size: ${baseSize * 1.1}px;">
+                              8.000.000 VNĐ
+                            </span>
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Người Lớn
+                            </label>
+                            <input type="number" class="form-control" value="8000000" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Trẻ Em (6-12 tuổi)
+                            </label>
+                            <input type="number" class="form-control" value="5600000" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Trẻ Nhỏ (< 6 tuổi)
+                            </label>
+                            <input type="number" class="form-control" value="0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+
+                          <hr>
+
+                          <h6 class="fw-bold mb-3" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            Dịch Vụ Bao Gồm:
+                          </h6>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="vip1" checked>
+                            <label class="form-check-label" for="vip1">Khách sạn 5 sao</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="vip2" checked>
+                            <label class="form-check-label" for="vip2">Xe Limousine</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="vip3" checked>
+                            <label class="form-check-label" for="vip3">Bữa ăn cao cấp</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="vip4" checked>
+                            <label class="form-check-label" for="vip4">Vé tham quan VIP</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="vip5" checked>
+                            <label class="form-check-label" for="vip5">HDV riêng + Nhiếp ảnh</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Gói Tiết Kiệm -->
+                    <div class="col-md-4 mb-4">
+                      <div class="card h-100 border-2" style="border-color: ${config.secondary_action_color};">
+                        <div class="card-header text-white text-center" style="background: ${config.secondary_action_color};">
+                          <h5 class="mb-0" style="font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">Gói Tiết Kiệm</h5>
+                        </div>
+                        <div class="card-body">
+                          <div class="text-center mb-3">
+                            <span class="badge price-badge text-white" style="background: ${config.secondary_action_color}; font-size: ${baseSize * 1.1}px;">
+                              3.500.000 VNĐ
+                            </span>
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Người Lớn
+                            </label>
+                            <input type="number" class="form-control" value="3500000" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Trẻ Em (6-12 tuổi)
+                            </label>
+                            <input type="number" class="form-control" value="2450000" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+                          
+                          <div class="mb-3">
+                            <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                              Trẻ Nhỏ (< 6 tuổi)
+                            </label>
+                            <input type="number" class="form-control" value="0" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                          </div>
+
+                          <hr>
+
+                          <h6 class="fw-bold mb-3" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            Dịch Vụ Bao Gồm:
+                          </h6>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="eco1" checked>
+                            <label class="form-check-label" for="eco1">Khách sạn 2 sao</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="eco2" checked>
+                            <label class="form-check-label" for="eco2">Xe du lịch ghép đoàn</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="eco3" checked>
+                            <label class="form-check-label" for="eco3">Bữa ăn cơ bản</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="eco4" checked>
+                            <label class="form-check-label" for="eco4">Vé tham quan</label>
+                          </div>
+                          <div class="form-check mb-2" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            <input class="form-check-input" type="checkbox" id="eco5" checked>
+                            <label class="form-check-label" for="eco5">Hướng dẫn viên</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-section mt-4" style="border-left-color: ${config.primary_action_color};">
+                    <h4 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-calendar-range me-2"></i>Giá Theo Thời Điểm
+                    </h4>
+                    
+                    <div class="table-responsive">
+                      <table class="table table-bordered">
+                        <thead style="background: ${config.primary_action_color}; color: white;">
+                          <tr>
+                            <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Thời Điểm</th>
+                            <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Từ Ngày</th>
+                            <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Đến Ngày</th>
+                            <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Phụ Thu (%)</th>
+                            <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Hành Động</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td><input type="text" class="form-control" value="Cao điểm Tết" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><input type="number" class="form-control" value="30" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                          </tr>
+                          <tr>
+                            <td><input type="text" class="form-control" value="Cuối tuần" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><input type="date" class="form-control" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><input type="number" class="form-control" value="15" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};"></td>
+                            <td><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <button class="btn btn-outline-primary" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-plus-lg me-1"></i>Thêm Thời Điểm
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chính Sách -->
+            <div class="tab-pane fade" id="policy" role="tabpanel">
+              <div class="card shadow-sm" style="background: ${config.surface_color};">
+                <div class="card-body p-4">
+                  <h3 class="mb-4" style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                    <i class="bi bi-file-text section-icon" style="color: ${config.primary_action_color};"></i>
+                    Chính Sách Tour
+                  </h3>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-check-circle me-2"></i>Chính Sách Đặt Tour
+                    </h5>
+                    <textarea class="form-control mb-3" rows="4" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">- Đặt cọc tối thiểu 30% tổng giá trị tour
+- Thanh toán toàn bộ trước 7 ngày khởi hành
+- Xuất hóa đơn VAT theo yêu cầu
+- Xác nhận đặt tour trong vòng 24h</textarea>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-x-circle me-2"></i>Chính Sách Hủy Tour
+                    </h5>
+                    <textarea class="form-control mb-3" rows="5" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">- Hủy trước 15 ngày: Hoàn 90% tiền cọc
+- Hủy trước 7-14 ngày: Hoàn 70% tiền cọc
+- Hủy trước 3-6 ngày: Hoàn 50% tiền cọc
+- Hủy trong vòng 2 ngày: Không hoàn tiền
+- Trường hợp bất khả kháng sẽ được xem xét riêng</textarea>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-arrow-repeat me-2"></i>Chính Sách Đổi Lịch
+                    </h5>
+                    <textarea class="form-control mb-3" rows="4" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">- Đổi lịch miễn phí nếu thông báo trước 10 ngày
+- Đổi lịch trước 5-9 ngày: Phí 10% giá trị tour
+- Đổi lịch trong vòng 4 ngày: Phí 20% giá trị tour
+- Chỉ được đổi lịch 1 lần duy nhất</textarea>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-cash-coin me-2"></i>Chính Sách Hoàn Tiền
+                    </h5>
+                    <textarea class="form-control mb-3" rows="4" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">- Hoàn tiền trong vòng 7-10 ngày làm việc
+- Hoàn qua tài khoản ngân hàng hoặc ví điện tử
+- Phí chuyển khoản do khách hàng chịu
+- Cần cung cấp đầy đủ thông tin tài khoản</textarea>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-exclamation-triangle me-2"></i>Điều Khoản Khác
+                    </h5>
+                    <textarea class="form-control mb-3" rows="6" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">- Khách hàng phải có sức khỏe tốt để tham gia tour
+- Mang theo CMND/CCCD/Hộ chiếu còn hiệu lực
+- Tuân thủ lịch trình và quy định của hướng dẫn viên
+- Công ty không chịu trách nhiệm về tài sản cá nhân
+- Giá tour có thể thay đổi theo mùa cao điểm
+- Chương trình có thể thay đổi do thời tiết hoặc lý do khách quan</textarea>
+                  </div>
+
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-shield-check me-2"></i>Bảo Hiểm
+                    </h5>
+                    <div class="form-check mb-2" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <input class="form-check-input" type="checkbox" id="insurance1" checked>
+                      <label class="form-check-label" for="insurance1">
+                        Bảo hiểm du lịch cơ bản (bao gồm trong giá tour)
+                      </label>
+                    </div>
+                    <div class="form-check mb-2" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <input class="form-check-input" type="checkbox" id="insurance2">
+                      <label class="form-check-label" for="insurance2">
+                        Bảo hiểm tai nạn mở rộng (+200.000 VNĐ/người)
+                      </label>
+                    </div>
+                    <div class="form-check" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <input class="form-check-input" type="checkbox" id="insurance3">
+                      <label class="form-check-label" for="insurance3">
+                        Bảo hiểm hủy chuyến (+300.000 VNĐ/người)
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nhà Cung Cấp -->
+            <div class="tab-pane fade" id="suppliers" role="tabpanel">
+              <div class="card shadow-sm" style="background: ${config.surface_color};">
+                <div class="card-body p-4">
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-building section-icon" style="color: ${config.primary_action_color};"></i>
+                      Nhà Cung Cấp Dịch Vụ
+                    </h3>
+                    <button class="btn text-white" style="background: ${config.primary_action_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-plus-lg me-1"></i>Thêm Nhà Cung Cấp
+                    </button>
+                  </div>
+
+                  <!-- Khách Sạn -->
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-house-door me-2"></i>Khách Sạn
+                    </h5>
+                    
+                    <div class="supplier-card">
+                      <div class="row align-items-center">
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Tên Khách Sạn
+                          </label>
+                          <input type="text" class="form-control" value="Khách Sạn Mường Thanh" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Hạng Sao
+                          </label>
+                          <select class="form-select" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            <option>3 sao</option>
+                            <option>4 sao</option>
+                            <option selected>5 sao</option>
+                          </select>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Địa Chỉ
+                          </label>
+                          <input type="text" class="form-control" value="Hà Nội" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Liên Hệ
+                          </label>
+                          <input type="text" class="form-control" value="024.3888.9999" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-1 text-end">
+                          <button class="btn btn-sm btn-outline-danger mt-4"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="supplier-card">
+                      <div class="row align-items-center">
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Tên Khách Sạn
+                          </label>
+                          <input type="text" class="form-control" value="Novotel Hạ Long" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Hạng Sao
+                          </label>
+                          <select class="form-select" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            <option>3 sao</option>
+                            <option selected>4 sao</option>
+                            <option>5 sao</option>
+                          </select>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Địa Chỉ
+                          </label>
+                          <input type="text" class="form-control" value="Hạ Long, Quảng Ninh" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Liên Hệ
+                          </label>
+                          <input type="text" class="form-control" value="0203.3888.888" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-1 text-end">
+                          <button class="btn btn-sm btn-outline-danger mt-4"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Nhà Hàng -->
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-shop me-2"></i>Nhà Hàng
+                    </h5>
+                    
+                    <div class="supplier-card">
+                      <div class="row align-items-center">
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Tên Nhà Hàng
+                          </label>
+                          <input type="text" class="form-control" value="Nhà Hàng Ngon" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Loại Hình
+                          </label>
+                          <select class="form-select" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            <option selected>Buffet</option>
+                            <option>Set menu</option>
+                            <option>À la carte</option>
+                          </select>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Địa Chỉ
+                          </label>
+                          <input type="text" class="form-control" value="Hoàn Kiếm, Hà Nội" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Liên Hệ
+                          </label>
+                          <input type="text" class="form-control" value="024.3999.8888" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-1 text-end">
+                          <button class="btn btn-sm btn-outline-danger mt-4"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="supplier-card">
+                      <div class="row align-items-center">
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Tên Nhà Hàng
+                          </label>
+                          <input type="text" class="form-control" value="Hải Sản Tươi Sống" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Loại Hình
+                          </label>
+                          <select class="form-select" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            <option>Buffet</option>
+                            <option selected>Set menu</option>
+                            <option>À la carte</option>
+                          </select>
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Địa Chỉ
+                          </label>
+                          <input type="text" class="form-control" value="Bãi Cháy, Hạ Long" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Liên Hệ
+                          </label>
+                          <input type="text" class="form-control" value="0203.3777.666" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-1 text-end">
+                          <button class="btn btn-sm btn-outline-danger mt-4"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Phương Tiện -->
+                  <div class="form-section" style="border-left-color: ${config.primary_action_color};">
+                    <h5 class="mb-3" style="color: ${config.text_color}; font-size: ${baseSize * 1.25}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-bus-front me-2"></i>Phương Tiện
+                    </h5>
+                    
+                    <div class="supplier-card">
+                      <div class="row align-items-center">
+                        <div class="col-md-3">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Nhà Xe
+                          </label>
+                          <input type="text" class="form-control" value="Công Ty Vận Tải ABC" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Loại Xe
+                          </label>
+                          <select class="form-select" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                            <option>16 chỗ</option>
+                            <option>29 chỗ</option>
+                            <option selected>45 chỗ</option>
+                          </select>
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Biển Số
+                          </label>
+                          <input type="text" class="form-control" value="29A-12345" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            Tài Xế
+                          </label>
+                          <input type="text" class="form-control" value="Trần Văn B" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-2">
+                          <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                            SĐT Tài Xế
+                          </label>
+                          <input type="text" class="form-control" value="0987654321" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        </div>
+                        <div class="col-md-1 text-end">
+                          <button class="btn btn-sm btn-outline-danger mt-4"><i class="bi bi-trash"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Điểm Danh -->
+            <div class="tab-pane fade" id="attendance" role="tabpanel">
+              <div class="card shadow-sm" style="background: ${config.surface_color};">
+                <div class="card-body p-4">
+                  <h3 class="mb-4" style="color: ${config.text_color}; font-size: ${baseSize * 1.5}px; font-family: ${customFont}, ${baseFontStack};">
+                    <i class="bi bi-person-check section-icon" style="color: ${config.primary_action_color};"></i>
+                    Điểm Danh Khách Hàng
+                  </h3>
+
+                  <div class="row mb-4">
+                    <div class="col-md-4">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        Chọn Ngày
+                      </label>
+                      <select class="form-select form-select-lg" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <option selected>Ngày 1 - Hà Nội</option>
+                        <option>Ngày 2 - Hạ Long</option>
+                        <option>Ngày 3 - Trở về</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        Chọn Địa Điểm
+                      </label>
+                      <select class="form-select form-select-lg" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        <option selected>Văn Miếu Quốc Tử Giám</option>
+                        <option>Hồ Hoàn Kiếm</option>
+                        <option>Chùa Một Cột</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label fw-bold" style="color: ${config.text_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                        Thời Gian
+                      </label>
+                      <input type="time" class="form-control form-control-lg" value="08:00" style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                    </div>
+                  </div>
+
+                  <div class="table-responsive">
+                    <table class="table table-hover attendance-table">
+                      <thead style="background: ${config.primary_action_color}; color: white;">
+                        <tr>
+                          <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">STT</th>
+                          <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Họ Tên</th>
+                          <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Số Điện Thoại</th>
+                          <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Loại Vé</th>
+                          <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Trạng Thái</th>
+                          <th style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Ghi Chú</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">1</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Nguyễn Văn A</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">0912345678</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Người lớn</td>
+                          <td>
+                            <select class="form-select form-select-sm" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                              <option selected>✅ Có mặt</option>
+                              <option>❌ Vắng</option>
+                              <option>⏰ Muộn</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Ghi chú..." style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">2</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Trần Thị B</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">0987654321</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Người lớn</td>
+                          <td>
+                            <select class="form-select form-select-sm" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                              <option selected>✅ Có mặt</option>
+                              <option>❌ Vắng</option>
+                              <option>⏰ Muộn</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Ghi chú..." style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">3</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Lê Văn C</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">0901234567</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Người lớn</td>
+                          <td>
+                            <select class="form-select form-select-sm" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                              <option>✅ Có mặt</option>
+                              <option>❌ Vắng</option>
+                              <option selected>⏰ Muộn</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input type="text" class="form-control form-control-sm" value="Đến muộn 15 phút" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">4</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Phạm Thị D</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">0976543210</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Trẻ em</td>
+                          <td>
+                            <select class="form-select form-select-sm" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                              <option selected>✅ Có mặt</option>
+                              <option>❌ Vắng</option>
+                              <option>⏰ Muộn</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input type="text" class="form-control form-control-sm" placeholder="Ghi chú..." style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">5</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Hoàng Văn E</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">0965432109</td>
+                          <td style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">Người lớn</td>
+                          <td>
+                            <select class="form-select form-select-sm" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                              <option>✅ Có mặt</option>
+                              <option selected>❌ Vắng</option>
+                              <option>⏰ Muộn</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input type="text" class="form-control form-control-sm" value="Không liên lạc được" style="font-size: ${baseSize * 0.9}px; font-family: ${customFont}, ${baseFontStack};">
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div style="font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <span class="badge bg-success me-2" style="font-size: ${baseSize * 0.9}px;">Có mặt: 3</span>
+                      <span class="badge bg-warning me-2" style="font-size: ${baseSize * 0.9}px;">Muộn: 1</span>
+                      <span class="badge bg-danger" style="font-size: ${baseSize * 0.9}px;">Vắng: 1</span>
+                    </div>
+                    <button class="btn text-white" style="background: ${config.primary_action_color}; font-size: ${baseSize}px; font-family: ${customFont}, ${baseFontStack};">
+                      <i class="bi bi-save me-1"></i>Lưu Điểm Danh
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function onConfigChange(config) {
+      render();
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["page_title", config.page_title || defaultConfig.page_title],
+          ["tour_name_label", config.tour_name_label || defaultConfig.tour_name_label],
+          ["description_label", config.description_label || defaultConfig.description_label],
+          ["guide_name_label", config.guide_name_label || defaultConfig.guide_name_label]
+        ])
+      });
+    }
+
+    render();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99cae54ec04904f8',t:'MTc2MjgzMzc2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
